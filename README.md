@@ -1288,5 +1288,267 @@ Writing the nexus-core.js script to connect state and soundscapes across these c
       <span class="portal-link">Enter Portal →</span>
     </a>
   </div>
-</section>
+</section><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiLiLinKs 5D | Creator & Affiliate Hub</title>
+  <style>
+    :root {
+      --bg: #070812;
+      --card: rgba(18, 22, 45, 0.78);
+      --border: rgba(138, 92, 246, 0.35);
+      --accent: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 1rem;
+    }
+    .brand h1 {
+      font-size: 1.6rem;
+      background: linear-gradient(90deg, #c084fc, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand p { color: var(--muted); font-size: 0.9rem; }
+    .badge {
+      background: rgba(6, 182, 212, 0.15); border: 1px solid var(--accent-cyan);
+      color: #67e8f9; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem; backdrop-filter: blur(12px);
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #fff; }
+    .stat-sub { font-size: 0.8rem; color: var(--success); margin-top: 0.25rem; }
+    .panel { margin-bottom: 1.5rem; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 0.75rem; color: #e9d5ff; }
+    .input-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    input {
+      flex: 1; min-width: 200px; background: rgba(10, 12, 26, 0.9);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem;
+    }
+    button {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: white; border: none; padding: 0.75rem 1.25rem;
+      border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--muted); font-weight: 600; }
+    .status-paid { color: var(--success); font-weight: 600; }
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: #10b981;
+      color: #042f2e; padding: 0.75rem 1.25rem; border-radius: 8px;
+      font-weight: 600; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>LiLiLinKs 5D // Affiliate & Creator Hub</h1>
+        <p>Phase 4 Ecosystem Monetization &bull; LiLiID Partner Portal</p>
+      </div>
+      <span class="badge" id="tierBadge">Tier 1: 25% Commission</span>
+    </header>
+
+    <!-- Metrics -->
+    <div class="grid">
+      <div class="card">
+        <div class="stat-label">Total Referrals</div>
+        <div class="stat-value" id="refCount">0</div>
+        <div class="stat-sub">30-Day Cookie Active</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">5D Store Volume</div>
+        <div class="stat-value" id="grossSales">$0.00</div>
+        <div class="stat-sub">Tracked via LiLiID</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Earned Commissions</div>
+        <div class="stat-value" id="earnedTotal">$0.00</div>
+        <div class="stat-sub" id="rateLabel">25% Base Rate</div>
+      </div>
+    </div>
+
+    <!-- Link Generator -->
+    <div class="card panel">
+      <h2>1. Generate Your LiLiID Referral Link</h2>
+      <div class="input-row" style="margin-bottom: 0.75rem;">
+        <input type="text" id="liliIdInput" placeholder="Enter your LiLiID handle (e.g., nova5d)" />
+        <button onclick="saveHandle()">Update Link</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="refLinkOutput" readonly value="https://lililinks.com" />
+        <button onclick="copyLink()">Copy Link</button>
+        <button class="secondary" onclick="simulateSale()">Simulate $40 5D Store Sale</button>
+      </div>
+    </div>
+
+    <!-- Commission Tiers -->
+    <div class="card panel">
+      <h2>2. Ecosystem Commission Tiers</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Partner Tier</th>
+            <th>Qualification</th>
+            <th>5D Store &amp; LiLiMail Share</th>
+            <th>Payout Schedule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Explorer (Tier 1)</strong></td>
+            <td>0 – 9 Referrals</td>
+            <td>25% Recurring</td>
+            <td>Monthly ($25 min)</td>
+          </tr>
+          <tr>
+            <td><strong>Architect (Tier 2)</strong></td>
+            <td>10 – 49 Referrals</td>
+            <td>30% Recurring</td>
+            <td>Bi-Weekly</td>
+          </tr>
+          <tr>
+            <td><strong>5D Ambassador (Tier 3)</strong></td>
+            <td>50+ Referrals</td>
+            <td>35% Recurring + Store Bonus</td>
+            <td>Instant / Weekly</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity Ledger -->
+    <div class="card panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>3. Recent Referral Conversions</h2>
+        <button class="secondary" onclick="resetLedger()" style="padding:0.4rem 0.8rem; font-size:0.8rem;">Reset Demo</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Module</th>
+            <th>Sale Amount</th>
+            <th>Your Commission</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody">
+          <tr><td colspan="5" style="color:var(--muted);">No referrals logged yet. Click "Simulate $40 5D Store Sale" to test tracking.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    const STORAGE_KEY = 'lililinks_5d_affiliate_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      handle: 'creator5d',
+      referrals: 0,
+      gross: 0,
+      earned: 0,
+      ledger: []
+    };
+
+    function getRate(refs) {
+      if (refs >= 50) return { rate: 0.35, name: 'Tier 3: 35% Ambassador' };
+      if (refs >= 10) return { rate: 0.30, name: 'Tier 2: 30% Architect' };
+      return { rate: 0.25, name: 'Tier 1: 25% Explorer' };
+    }
+
+    function render() {
+      const tier = getRate(state.referrals);
+      document.getElementById('liliIdInput').value = state.handle;
+      document.getElementById('refLinkOutput').value = `https://lililinks.com{encodeURIComponent(state.handle)}`;
+      document.getElementById('refCount').textContent = state.referrals;
+      document.getElementById('grossSales').textContent = `$${state.gross.toFixed(2)}`;
+      document.getElementById('earnedTotal').textContent = `$${state.earned.toFixed(2)}`;
+      document.getElementById('tierBadge').textContent = tier.name;
+      document.getElementById('rateLabel').textContent = `${Math.round(tier.rate * 100)}% Active Rate`;
+
+      const tbody = document.getElementById('ledgerBody');
+      if (state.ledger.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No referrals logged yet. Click "Simulate $40 5D Store Sale" to test tracking.</td></tr>';
+      } else {
+        tbody.innerHTML = state.ledger.map(item => `
+          <tr>
+            <td>${item.date}</td>
+            <td>${item.module}</td>
+            <td>$${item.sale.toFixed(2)}</td>
+            <td class="status-paid">+$${item.comm.toFixed(2)}</td>
+            <td>Verified</td>
+          </tr>
+        `).join('');
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function saveHandle() {
+      const val = document.getElementById('liliIdInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!val) return;
+      state.handle = val;
+      render();
+      showToast('LiLiID referral link updated!');
+    }
+
+    function copyLink() {
+      const input = document.getElementById('refLinkOutput');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      showToast('Referral link copied!');
+    }
+
+    function simulateSale() {
+      const modules = ['5D Store Pass', 'LiLiMail Pro Domain', 'LiLiMeet VIP Room', 'Nebula Runner Skin Pack'];
+      const sale = 40;
+      const tier = getRate(state.referrals);
+      const comm = sale * tier.rate;
+      state.referrals += 1;
+      state.gross += sale;
+      state.earned += comm;
+      state.ledger.unshift({
+        date: new Date().toLocaleDateString(),
+        module: modules[Math.floor(Math.random() * modules.length)],
+        sale,
+        comm
+      });
+      render();
+      showToast(`Logged +$${comm.toFixed(2)} commission!`);
+    }
+
+    function resetLedger() {
+      state = { handle: state.handle, referrals: 0, gross: 0, earned: 0, ledger: [] };
+      render();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+
 
