@@ -1,3 +1,20 @@
+# Build output and dependencies
+dist/
+build/
+node_modules/
+
+# Local secrets and provider configuration
+.env
+.env.*
+!.env.example
+supabase-config.js
+
+# Logs and signatures
+*.log
+*.log.*
+*.sig
+
+# Archives and compiled binaries
 *.tar
 *.tar.*
 *.jar
@@ -6,9 +23,3 @@
 *.deb
 *.zip
 *.tgz
-*.log
-*.log.*
-*.sig
-
-pkg/
-src/
