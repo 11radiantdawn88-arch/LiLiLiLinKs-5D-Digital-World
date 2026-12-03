@@ -1,0 +1,82 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08091b">
+  <title>LiLiAffiliate | Creator Dashboard</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08091b;--panel:#12152c;--line:#30345f;--text:#f6f4ff;--muted:#c0c2df;--pink:#ff6fcf;--blue:#75dcff;--gold:#ffd991;--violet:#9b8cff;--green:#7dffcf}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#38408a 0,transparent 36%),radial-gradient(ellipse at 8% 22%,#5a267d55 0,transparent 30%),#08091b;color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1080px;margin:auto;padding:24px}a{color:var(--blue)}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding:14px 0 22px;border-bottom:1px solid #78eaff48}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.1rem 0;background:linear-gradient(90deg,#fff,#c4b5fd,#67e8f9);color:transparent;background-clip:text}h2{font-size:1.2rem;margin:0 0 10px}.muted{color:var(--muted)}.badge{color:#a9f5ff;border:1px solid #66e8ff66;border-radius:99px;padding:4px 10px;font-size:.78rem}.panel,.stat{background:linear-gradient(145deg,rgba(27,34,72,.88),rgba(9,15,35,.92));border:1px solid #78dfff4d;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 12px 36px #02050d66}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.stat strong{font-size:1.8rem;display:block}.stat span{color:var(--muted);font-size:.9rem}input,button{font:inherit;border-radius:9px;padding:11px 13px}input{width:100%;margin:5px 0 12px;border:1px solid #555783;background:#090b1c;color:white}button{border:1px solid #79eaff77;background:linear-gradient(110deg,#b34dcb,#5869ff 52%,#20c6d8);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#ffffff10}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}label{display:block;color:var(--muted);font-size:.9rem}.notice{padding:12px;border-left:3px solid var(--gold);background:#ffd99112;border-radius:6px;color:#f5e8c8}.good{color:var(--green)}.bad{color:#ff9bba}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ffffff18}th{color:var(--muted)}[hidden]{display:none!important}#message{min-height:1.4em;margin-top:8px}.code{font:1rem ui-monospace,monospace;overflow-wrap:anywhere}footer{padding:20px 0;color:var(--muted);font-size:.86rem}@media(max-width:600px){.wrap{padding:16px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><a href="index.html">← LiLiLinKs 5D</a><h1>Creator &amp; Affiliate Hub</h1><p class="muted">Free registration · tracked referrals · transparent earnings</p></div><div class="actions"><span class="badge" id="authState">Loading…</span><button class="secondary" id="signOut" hidden>Sign out</button></div></header>
+  <div class="notice">This dashboard uses your configured Supabase project. Referral signups count only after email verification. Sales and commission records are created by the trusted payment backend—not by this browser demo. Payout requests are not automatic payments.</div>
+  <section class="panel" id="authPanel"><h2>Free partner registration / sign in</h2><p class="muted">Create an account at no cost. Verify your email before referrals are counted.</p><form id="authForm"><div class="formgrid"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="8" autocomplete="new-password" required></label></div><div class="actions"><button type="submit" id="signUp">Create free account</button><button type="button" class="secondary" id="signIn">Sign in</button></div></form><p id="message" role="status" aria-live="polite"></p></section>
+  <section class="panel" id="registerPanel" hidden><h2>Activate your free affiliate profile</h2><p class="muted">Choose a unique referral code to share. Letters, numbers, underscores, and hyphens; 3–32 characters.</p><form id="affiliateForm"><label>Referral code<input id="refCode" pattern="[A-Za-z0-9_-]{3,32}" minlength="3" maxlength="32" required></label><button type="submit">Register free</button></form></section>
+  <section id="dashboard" hidden>
+    <div class="panel"><div class="row"><div><h2>Your referral link</h2><p class="muted">New signups are attributed after verifying their email.</p></div><span class="badge" id="refCodeBadge"></span></div><div class="row"><input class="code" id="refLink" readonly aria-label="Your referral link"><button id="copyLink">Copy link</button></div></div>
+    <div class="grid"><div class="stat"><span>Attributed verified signups</span><strong id="signupCount">0</strong></div><div class="stat"><span>Eligible sales volume</span><strong id="salesTotal">$0.00</strong></div><div class="stat"><span>Commission balance</span><strong id="balance">$0.00</strong></div><div class="stat"><span>Paid commissions</span><strong id="paidTotal">$0.00</strong></div></div>
+    <section class="panel"><div class="row"><div><h2>Payout requests</h2><p class="muted">Request your available eligible balance. An administrator will update payment status.</p></div><button id="requestPayout">Request available payout</button></div><div class="tablewrap"><table><thead><tr><th>Requested</th><th>Amount</th><th>Status</th></tr></thead><tbody id="payoutRows"><tr><td colspan="3" class="muted">No payout requests yet.</td></tr></tbody></table></div></section>
+    <section class="panel"><h2>Eligible sales</h2><p class="muted">Only paid and verified orders recorded by the trusted backend appear here.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Order</th><th>Sale</th><th>Commission</th><th>Status</th></tr></thead><tbody id="salesRows"><tr><td colspan="5" class="muted">No eligible sales yet.</td></tr></tbody></table></div></section>
+  </section>
+  <footer>Free prototype UI; production identity, attribution, and balances require the included Supabase migration and backend setup. Never put a Supabase service-role key in this page.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const say = (text, bad = false) => { $('message').textContent = text; $('message').className = bad ? 'bad' : 'good'; };
+  const money = (value) => new Intl.NumberFormat(undefined, {style:'currency',currency:'USD'}).format(Number(value || 0));
+  let client;
+  try {
+    const cfg = window.LILI_SUPABASE_CONFIG;
+    if (!window.supabase || !cfg?.url || !cfg?.anonKey) throw new Error('Add your Supabase URL and public anon key to supabase-config.js.');
+    client = window.supabase.createClient(cfg.url, cfg.anonKey);
+  } catch (error) { $('authState').textContent = 'Setup required'; say(error.message, true); $('authPanel').hidden = false; return; }
+
+  async function loadDashboard(user) {
+    $('authState').textContent = user.email || 'Signed in'; $('signOut').hidden = false; $('authPanel').hidden = true;
+    const {data: profile, error: profileError} = await client.from('affiliate_profiles').select('referral_code').eq('user_id', user.id).maybeSingle();
+    if (profileError) { say(profileError.message, true); return; }
+    if (!profile) { $('registerPanel').hidden = false; $('refCode').value = (user.email.split('@')[0] || 'creator').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) || 'creator'; return; }
+    $('registerPanel').hidden = true; $('dashboard').hidden = false; $('refCodeBadge').textContent = profile.referral_code;
+    const link = new URL(location.href); link.search = ''; link.hash = ''; link.searchParams.set('ref', profile.referral_code); $('refLink').value = link.toString();
+    const [referrals, sales, payouts] = await Promise.all([
+      client.from('affiliate_referrals').select('id', {count:'exact', head:true}).eq('affiliate_user_id', user.id),
+      client.from('affiliate_sales').select('id,order_reference,gross_amount,commission_amount,status,created_at').eq('affiliate_user_id', user.id).order('created_at',{ascending:false}),
+      client.from('affiliate_payout_requests').select('id,amount,status,requested_at').eq('affiliate_user_id', user.id).order('requested_at',{ascending:false})
+    ]);
+    const err = referrals.error || sales.error || payouts.error;
+    if (err) { say(err.message, true); return; }
+    const allSales = sales.data || [], allPayouts = payouts.data || [];
+    const eligible = allSales.filter(x => x.status === 'eligible');
+    const paid = allSales.filter(x => x.status === 'paid');
+    const reserved = allPayouts.filter(x => ['requested','processing'].includes(x.status)).reduce((a,x)=>a+Number(x.amount),0);
+    $('signupCount').textContent = referrals.count || 0;
+    $('salesTotal').textContent = money(eligible.reduce((a,x)=>a+Number(x.gross_amount),0));
+    $('balance').textContent = money(Math.max(0,eligible.reduce((a,x)=>a+Number(x.commission_amount),0)-reserved));
+    $('paidTotal').textContent = money(paid.reduce((a,x)=>a+Number(x.commission_amount),0));
+    $('salesRows').innerHTML = allSales.length ? allSales.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString()}</td><td>${escapeHtml(x.order_reference)}</td><td>${money(x.gross_amount)}</td><td>${money(x.commission_amount)}</td><td>${escapeHtml(x.status)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">No eligible sales yet.</td></tr>';
+    $('payoutRows').innerHTML = allPayouts.length ? allPayouts.map(x=>`<tr><td>${new Date(x.requested_at).toLocaleDateString()}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.status)}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">No payout requests yet.</td></tr>';
+  }
+  function escapeHtml(value) { const el=document.createElement('span'); el.textContent=String(value); return el.innerHTML; }
+  const ref = new URLSearchParams(location.search).get('ref');
+  if (ref && /^[A-Za-z0-9_-]{3,32}$/.test(ref)) sessionStorage.setItem('lili_affiliate_ref', ref);
+  $('authForm').addEventListener('submit', async (event) => { event.preventDefault(); const email=$('email').value.trim(), password=$('password').value; const referral=sessionStorage.getItem('lili_affiliate_ref'); const {error}=await client.auth.signUp({email,password,options:{data:referral?{referral_code:referral}:{}}}); say(error?.message || 'Account created. Check your email to verify it, then sign in.', !!error); });
+  $('signIn').addEventListener('click', async () => { const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}); if(error) say(error.message,true); else {say('Signed in.'); await loadDashboard(data.user);} });
+  $('signOut').addEventListener('click', async()=>{await client.auth.signOut(); location.reload();});
+  $('affiliateForm').addEventListener('submit', async(event)=>{event.preventDefault();const {error}=await client.rpc('register_affiliate',{p_referral_code:$('refCode').value.trim()});if(error)say(error.message,true);else{say('Affiliate profile registered.');const {data}=await client.auth.getUser();if(data.user)await loadDashboard(data.user);}});
+  $('copyLink').addEventListener('click', async()=>{try{await navigator.clipboard.writeText($('refLink').value);say('Referral link copied.');}catch{ $('refLink').select(); say('Select and copy the referral link.'); }});
+  $('requestPayout').addEventListener('click', async()=>{const {error}=await client.rpc('request_affiliate_payout');if(error)say(error.message,true);else{say('Payout request submitted.');const {data}=await client.auth.getUser();if(data.user)await loadDashboard(data.user);}});
+  client.auth.getSession().then(({data})=>data.session?loadDashboard(data.session.user):($('authState').textContent='Free registration'));
+  client.auth.onAuthStateChange((_event,session)=>{if(session)loadDashboard(session.user);});
+})();
+</script>
+</body>
+</html>
